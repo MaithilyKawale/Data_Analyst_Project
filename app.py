@@ -12,7 +12,7 @@ from src.data_quality import run_quality_checks
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CSV = ROOT / "customer_shopping_behavior.csv"
 st.set_page_config(page_title="Customer Intelligence | Analytics", page_icon="📊", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="collapsed")
 
 # Premium dashboard styling
 st.markdown("""
@@ -44,7 +44,7 @@ def load_csv(file_bytes: bytes | None, path_string: str) -> pd.DataFrame:
     return pd.read_csv(io.BytesIO(file_bytes)) if file_bytes is not None else pd.read_csv(path_string)
 
 with st.sidebar:
-    st.markdown("## 📊 Customer Intelligence")
+    st.markdown("# ◈ INSIGHT")
     st.caption("Shopping behaviour · BI dashboards")
     uploaded = st.file_uploader("Use another CSV", type=["csv"], help="Optional. Leave empty to use the project dataset.")
     st.divider()
@@ -56,7 +56,7 @@ with st.sidebar:
         "🤖 AI Chatbot": "chat",
         "🧹 Data Quality": "quality",
     }
-    page_label = st.radio("MENU", list(pages), label_visibility="visible")
+    page_label = st.radio("WORKSPACE", list(pages), label_visibility="visible")
     page = pages[page_label]
     st.divider()
     st.caption("Customer analytics workspace")
