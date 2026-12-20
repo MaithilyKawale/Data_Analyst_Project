@@ -16,7 +16,7 @@ An end-to-end analytics portfolio project that turns customer shopping data into
 - **Automated checks:** run tests and Python compilation through GitHub Actions.
 - **Forecasting readiness:** a validation scaffold explains the transaction-date requirements before a time-series forecast can be run.
 
-## Repository map
+## Growth Intelligence (new)\n\nThe `pages/10_Growth_Intelligence.py` Streamlit page adds a supervised subscription-propensity baseline. It compares Logistic Regression and Random Forest, evaluates a stratified holdout set with ROC-AUC, balanced accuracy, precision, recall and F1, and explains global drivers with permutation importance. The model excludes identifiers and demographic/location fields by default to reduce unnecessary use of sensitive attributes. It provides ranked probability scores for review, not automated decisions. This predicts the existing subscription-status label; it is not churn prediction, causal uplift modelling, or proof that a customer will subscribe in the future. Validate calibration, fairness, consent and prospective business value before any real deployment.\n\n## Repository map
 
 | Path | Purpose |
 |---|---|
@@ -25,7 +25,7 @@ An end-to-end analytics portfolio project that turns customer shopping data into
 | `customer-database.sql` | Business analysis queries |
 | `sql/data_quality_checks.sql` | PostgreSQL data-quality queries |
 | `app.py` | Streamlit customer analytics application |
-| `src/analytics.py` | Reusable analysis, segmentation, and recommendation functions |
+| `src/analytics.py` | Reusable analysis, segmentation, and recommendation functions |\n| `src/subscription_model.py` | Leakage-aware subscription propensity model and permutation explanations |\n| `pages/10_Growth_Intelligence.py` | Streamlit growth-intelligence page |
 | `src/data_quality.py` | Reusable data validation checks |
 | `src/llm_insights.py` | Optional AI narrative insights |
 | `src/forecasting.py` | Forecast readiness checks for future transaction-level data |
@@ -86,7 +86,7 @@ python scripts/generate_report.py
 
 The script writes a dated Markdown report and CSV summary under `reports/generated/`. It is a point-in-time snapshot, not a measurement of week-over-week change: the source data has no transaction date.
 
-### 6. Run tests
+### 6. Explore Growth Intelligence\n\nOpen the **Growth Intelligence** page in the Streamlit multipage navigation. It trains the two baseline classifiers on the supplied CSV; no API key is required.\n\n### 7. Run tests
 
 ```bash
 pytest -q
