@@ -16,14 +16,27 @@ DEFAULT_CSV = ROOT / "customer_shopping_behavior.csv"
 st.set_page_config(page_title="Customer Intelligence | Analytics", page_icon="📊", layout="wide",
                    initial_sidebar_state="expanded")
 
-# Consistent, simpler visual hierarchy.
+# Premium dashboard styling
 st.markdown("""
 <style>
-.block-container {padding-top: 1.5rem; padding-bottom: 2.5rem; max-width: 1500px;}
-[data-testid="stSidebar"] {border-right: 1px solid rgba(128,128,128,.22);}
-[data-testid="stMetric"] {background: rgba(128,128,128,.07); border: 1px solid rgba(128,128,128,.18); padding: 14px 16px; border-radius: 12px;}
-.hero {padding: 1.25rem 1.5rem; border-radius: 16px; border: 1px solid rgba(128,128,128,.22); margin-bottom: 1rem;}
-.small-note {font-size: .88rem; opacity: .8;}
+:root { --brand:#5B5FEF; --brand2:#16A6A1; }
+.stApp { background: linear-gradient(145deg, rgba(91,95,239,.045), transparent 32%), var(--background-color); }
+.block-container { padding-top: 1.4rem; padding-bottom: 3rem; max-width: 1580px; }
+[data-testid="stSidebar"] { background: linear-gradient(180deg, rgba(91,95,239,.10), rgba(22,166,161,.04)); border-right: 1px solid rgba(128,128,128,.20); }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 { letter-spacing: -.04em; }
+[data-testid="stMetric"] { background: var(--secondary-background-color); border: 1px solid rgba(128,128,128,.20); padding: 17px 18px; border-radius: 16px; box-shadow: 0 5px 18px rgba(0,0,0,.035); }
+[data-testid="stMetricLabel"] { font-weight: 600; }
+[data-testid="stMetricValue"] { letter-spacing: -.04em; }
+.stButton > button, .stDownloadButton > button { border-radius: 10px; border: 1px solid rgba(91,95,239,.35); font-weight: 600; transition: .2s ease; }
+.stButton > button:hover, .stDownloadButton > button:hover { border-color: var(--brand); transform: translateY(-1px); }
+div[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 15px; }
+[data-testid="stDataFrame"] { border: 1px solid rgba(128,128,128,.18); border-radius: 12px; overflow: hidden; }
+.hero { padding: 1.6rem 1.8rem; border-radius: 20px; border: 1px solid rgba(91,95,239,.22); background: linear-gradient(115deg, rgba(91,95,239,.14), rgba(22,166,161,.08)); margin-bottom: 1.25rem; }
+.hero h1 { font-size: 2.25rem; letter-spacing: -.05em; margin-bottom: .25rem; }
+.hero p { opacity: .78; margin-bottom: 0; font-size: 1.02rem; }
+.section-caption { opacity: .72; margin-top: -.6rem; margin-bottom: 1rem; }
+.small-note { font-size: .88rem; opacity: .8; }
+h1, h2, h3 { letter-spacing: -.035em; }
 </style>
 """, unsafe_allow_html=True)
 
