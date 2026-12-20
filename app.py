@@ -8,8 +8,6 @@ import plotly.express as px
 from src.analytics import deterministic_insights, kmeans_segments, prepare_data, product_discovery
 from src.chatbot import answer_chat
 from src.data_quality import run_quality_checks
-from src.forecasting import validate_forecasting_data
-from src.llm_insights import generate_insights
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_CSV = ROOT / "customer_shopping_behavior.csv"
@@ -32,6 +30,7 @@ st.markdown("""
 div[data-testid="stVerticalBlockBorderWrapper"] { border-radius: 15px; }
 [data-testid="stDataFrame"] { border: 1px solid rgba(128,128,128,.18); border-radius: 12px; overflow: hidden; }
 .hero { padding: 1.6rem 1.8rem; border-radius: 20px; border: 1px solid rgba(91,95,239,.22); background: linear-gradient(115deg, rgba(91,95,239,.14), rgba(22,166,161,.08)); margin-bottom: 1.25rem; }
+.hero .eyebrow { font-size: .72rem; font-weight: 750; letter-spacing: .16em; opacity: .65; margin-bottom: .45rem; }
 .hero h1 { font-size: 2.25rem; letter-spacing: -.05em; margin-bottom: .25rem; }
 .hero p { opacity: .78; margin-bottom: 0; font-size: 1.02rem; }
 .section-caption { opacity: .72; margin-top: -.6rem; margin-bottom: 1rem; }
@@ -51,19 +50,18 @@ with st.sidebar:
     st.divider()
     pages = {
         "🏠 Executive Overview": "overview",
-        "👥 Customer Demographics": "customers",
         "🛍️ Product & Category": "products",
         "💳 Purchase & Promotions": "purchases",
-        "🚚 Shipping & Payments": "operations",
         "🧩 Customer Segments": "segments",
         "🤖 AI Chatbot": "chat",
         "🧹 Data Quality": "quality",
-        "📄 Reports & Downloads": "reports",
     }
     page_label = st.radio("MENU", list(pages), label_visibility="visible")
     page = pages[page_label]
     st.divider()
-    st.caption("Use the menu to open a focused dashboard page.")
+    st.caption("Customer analytics workspace")
+    st.markdown("---")
+    st.caption("Six focused views · interactive insights")
 
 try:
     if uploaded is not None:
@@ -112,7 +110,7 @@ def show_kpis():
     st.caption("*Sum of the values in dataset rows; not verified transaction revenue.")
 
 if page == "overview":
-    st.markdown('<div class="hero"><h1>Executive Overview</h1><p>One place to understand the key patterns in your customer-shopping dataset.</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="hero"><div class="eyebrow">CUSTOMER INTELLIGENCE</div><h1>Executive Overview</h1><p>One place to understand the key patterns in your customer-shopping dataset.</p></div>', unsafe_allow_html=True)
     show_kpis()
     left, right = st.columns(2)
     with left:
@@ -127,23 +125,8 @@ if page == "overview":
             rating = data["review_rating"].dropna().round(0).astype(int).value_counts().sort_index().rename_axis("rating").reset_index(name="records")
             chart_bar(rating, "rating", "records", "Review rating distribution")
     st.subheader("Key findings")
-    for item in deterministic_insights(data):
+    for item in deterministic_insights(data)[:4]:
         st.write("• " + item)
-
-elif page == "customers":
-    st.title("Customer Demographics")
-    st.caption("Explore the customer mix and how observed purchasing varies across available groups.")
-    show_kpis()
-    a, b = st.columns(2)
-    with a:
-        for col, title in [("age_group", "Records by age group"), ("gender", "Records by gender")]:
-            if col in data: chart_bar(grouped(col), col, "records", title)
-    with b:
-        for col, title in [("subscription_status", "Subscription status"), ("frequency_of_purchases", "Purchase frequency")]:
-            if col in data: chart_bar(grouped(col), col, "records", title, True)
-    if has("age_group", "purchase_amount"):
-        st.subheader("Average purchase amount by age group")
-        chart_bar(grouped("age_group", "mean"), "age_group", "average_purchase_amount", "Average purchase amount by age group")
 
 elif page == "products":
     st.title("Product & Category Dashboard")
@@ -183,21 +166,6 @@ elif page == "purchases":
         summary = data.groupby(["category", "discount_applied"], dropna=False).agg(records=("purchase_amount", "size"), average_purchase_amount=("purchase_amount", "mean")).reset_index()
         st.dataframe(summary, use_container_width=True, hide_index=True)
     st.warning("The dataset is observational. It does not establish that discounts caused higher spending or increased profit.")
-
-elif page == "operations":
-    st.title("Shipping & Payments Dashboard")
-    st.caption("Understand delivery options, payment preferences, and their observed purchase amounts.")
-    show_kpis()
-    a, b = st.columns(2)
-    with a:
-        if "shipping_type" in data: chart_bar(grouped("shipping_type"), "shipping_type", "records", "Shipping option mix", True)
-        if "payment_method" in data: chart_bar(grouped("payment_method"), "payment_method", "records", "Payment method mix", True)
-    with b:
-        if "shipping_type" in data: chart_bar(grouped("shipping_type", "mean"), "shipping_type", "average_purchase_amount", "Average purchase amount by shipping")
-        if "location" in data: chart_bar(grouped("location").head(12), "location", "records", "Top 12 locations by record count", True)
-    if has("shipping_type", "payment_method"):
-        st.subheader("Shipping × payment method")
-        st.dataframe(pd.crosstab(data["shipping_type"], data["payment_method"]), use_container_width=True)
 
 elif page == "segments":
     st.title("Customer Segmentation Dashboard")
@@ -259,19 +227,3 @@ elif page == "quality":
     st.dataframe(checks, use_container_width=True, hide_index=True)
     st.download_button("Download quality checks", checks.to_csv(index=False).encode("utf-8"), "data_quality_checks.csv", "text/csv")
 
-elif page == "reports":
-    st.title("Reports & Downloads")
-    st.caption("Export the current dataset and reusable analysis snapshots.")
-    insights, mode = generate_insights(data)
-    st.info(mode)
-    st.subheader("Executive summary")
-    for item in insights: st.write("• " + item)
-    report = "# Customer Shopping Analysis\n\n" + "\n".join("- " + str(item) for item in insights)
-    report += "\n\n## Limitations\n- Descriptive analysis only; observational comparisons are not causal.\n- The dataset does not support dated trends, verified profit, or order-level metrics.\n"
-    a, b = st.columns(2)
-    with a: st.download_button("Download Markdown report", report.encode("utf-8"), "customer_analysis_report.md", "text/markdown")
-    with b: st.download_button("Download prepared data", data.to_csv(index=False).encode("utf-8"), "prepared_customer_data.csv", "text/csv")
-    st.subheader("Forecast readiness")
-    ready, message = validate_forecasting_data(data)
-    st.write(message)
-    if not ready: st.caption("A dated transaction history is needed before time-series forecasting can be performed responsibly.")
